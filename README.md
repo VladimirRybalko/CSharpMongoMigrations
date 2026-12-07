@@ -132,6 +132,31 @@ These migrations can be conditionally skipped based on predefined criteria.
 For more in-depth examples, check out the CSharpMongoMigrations.Demo project.
 
 
+## OIDC authentication and configured clients
+
+Reuse the `IMongoClient` configured by your application (for example, with an
+Azure workload identity OIDC callback). The runner uses that client's database
+for both migration operations and migration history:
+
+```csharp
+IMongoClient client = configuredMongoClient;
+var runner = new MigrationRunner(client, "database_name", typeof(MyMigration).Assembly);
+runner.Up();
+```
+
+You can also pass an `IMongoDatabase` directly. Both APIs accept an assembly or
+assembly name and an optional `IMigrationFactory`. Existing connection-string
+constructors continue to work.
+
+Configure OIDC credentials and token callbacks on the client before passing it
+to the runner. MongoDB.Driver handles authentication and token refresh; the
+runner does not acquire or store tokens. The application owns the client.
+
+The workload identity needs permission for the actual migration commands and
+for reading, inserting, and deleting records in the `MigrationVersion`
+collection. Validate those permissions with your migrations before removing
+the startup migration username/password configuration.
+
 ## How to launch migrations?
 It’s actually quite simple: just create an instance of the *MigrationRunner* class.
 

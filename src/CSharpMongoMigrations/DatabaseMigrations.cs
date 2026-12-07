@@ -29,6 +29,11 @@ namespace CSharpMongoMigrations
             _db = client.GetDatabase(url.DatabaseName);
         }
 
+        public DatabaseMigrations(IMongoDatabase database)
+        {
+            _db = database ?? throw new System.ArgumentNullException(nameof(database));
+        }
+
         public List<MigrationVersion> GetAppliedMigrations(string collection)
         {
            return _db.GetCollection<MigrationVersion>(_collectionName)
