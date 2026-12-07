@@ -134,14 +134,11 @@ For more in-depth examples, check out the CSharpMongoMigrations.Demo project.
 
 ## Requirements
 
-Build the solution with the .NET 10 SDK. The demo and tests target .NET 10;
-the library supports .NET Standard 2.1 and .NET 10.
+The library targets .NET Standard 2.1. Building the demo and tests requires .NET 10 or later.
 
 ## OIDC authentication and configured clients
 
-Reuse the `IMongoClient` configured by your application (for example, with an
-Azure workload identity OIDC callback). The runner uses that client's database
-for both migration operations and migration history:
+Pass an existing client to reuse its authentication settings, including OIDC callbacks:
 
 ```csharp
 IMongoClient client = configuredMongoClient;
@@ -149,18 +146,8 @@ var runner = new MigrationRunner(client, "database_name", typeof(MyMigration).As
 runner.Up();
 ```
 
-You can also pass an `IMongoDatabase` directly. Both APIs accept an assembly or
-assembly name and an optional `IMigrationFactory`. Existing connection-string
-constructors continue to work.
-
-Configure OIDC credentials and token callbacks on the client before passing it
-to the runner. MongoDB.Driver handles authentication and token refresh; the
-runner does not acquire or store tokens. The application owns the client.
-
-The workload identity needs permission for the actual migration commands and
-for reading, inserting, and deleting records in the `MigrationVersion`
-collection. Validate those permissions with your migrations before removing
-the startup migration username/password configuration.
+An `IMongoDatabase` can also be supplied directly. The client must have permission
+to run migrations and access the `MigrationVersion` history collection.
 
 ## How to launch migrations?
 It’s actually quite simple: just create an instance of the *MigrationRunner* class.
