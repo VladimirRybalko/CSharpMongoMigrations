@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Linq;
 using System.Reflection;
 using MongoDB.Driver;
@@ -12,6 +12,83 @@ namespace CSharpMongoMigrations
     {
         private readonly IDatabaseMigrations _dbMigrations;
         private readonly IMigrationLocator _locator;
+
+        /// <summary>
+        /// Creates a runner using a caller-configured client, including its OIDC token callback.
+        /// </summary>
+        public MigrationRunner(IMongoClient client, string databaseName, Assembly migrationAssembly, IMigrationFactory factory)
+            : this((client ?? throw new ArgumentNullException(nameof(client))).GetDatabase(databaseName), migrationAssembly, factory)
+        {
+        }
+
+        /// <summary>
+        /// Creates a runner using a caller-configured client, including its OIDC token callback.
+        /// </summary>
+        public MigrationRunner(IMongoClient client, string databaseName, string migrationAssemblyName, IMigrationFactory factory)
+            : this((client ?? throw new ArgumentNullException(nameof(client))).GetDatabase(databaseName), migrationAssemblyName, factory)
+        {
+        }
+
+        /// <summary>
+        /// Creates a runner using a caller-configured client.
+        /// </summary>
+        public MigrationRunner(IMongoClient client, string databaseName, Assembly migrationAssembly)
+            : this(client, databaseName, migrationAssembly, new MigrationFactory())
+        {
+        }
+
+        /// <summary>
+        /// Creates a runner using a caller-configured client.
+        /// </summary>
+        public MigrationRunner(IMongoClient client, string databaseName, string migrationAssemblyName)
+            : this(client, databaseName, migrationAssemblyName, new MigrationFactory())
+        {
+        }
+
+
+        /// <summary>
+        /// Creates a runner using a database from a caller-configured client, including OIDC authentication.
+        /// </summary>
+        /// <param name="database">The database used for migrations and migration history.</param>
+        /// <param name="migrationAssemblyName">The target assembly containing migrations.</param>
+        /// <param name="factory">The factory responsible for instantiating migrations.</param>
+        public MigrationRunner(IMongoDatabase database, string migrationAssemblyName, IMigrationFactory factory)
+        {
+            _dbMigrations = new DatabaseMigrations(database);
+            _locator = new MigrationLocator(migrationAssemblyName, _dbMigrations.GetDatabase(), factory);
+        }
+
+        /// <summary>
+        /// Creates a runner using a database from a caller-configured client, including OIDC authentication.
+        /// </summary>
+        /// <param name="database">The database used for migrations and migration history.</param>
+        /// <param name="migrationAssembly">The target assembly containing migrations.</param>
+        /// <param name="factory">The factory responsible for instantiating migrations.</param>
+        public MigrationRunner(IMongoDatabase database, Assembly migrationAssembly, IMigrationFactory factory)
+        {
+            _dbMigrations = new DatabaseMigrations(database);
+            _locator = new MigrationLocator(migrationAssembly, _dbMigrations.GetDatabase(), factory);
+        }
+
+        /// <summary>
+        /// Creates a runner using a database from a caller-configured client.
+        /// </summary>
+        /// <param name="database">The database used for migrations and migration history.</param>
+        /// <param name="migrationAssemblyName">The target assembly containing migrations.</param>
+        public MigrationRunner(IMongoDatabase database, string migrationAssemblyName)
+            : this(database, migrationAssemblyName, new MigrationFactory())
+        {
+        }
+
+        /// <summary>
+        /// Creates a runner using a database from a caller-configured client.
+        /// </summary>
+        /// <param name="database">The database used for migrations and migration history.</param>
+        /// <param name="migrationAssembly">The target assembly containing migrations.</param>
+        public MigrationRunner(IMongoDatabase database, Assembly migrationAssembly)
+            : this(database, migrationAssembly, new MigrationFactory())
+        {
+        }
 
         /// <summary>
         /// Creates a new instance of <seealso cref="MigrationRunner" />

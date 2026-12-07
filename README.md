@@ -132,6 +132,23 @@ These migrations can be conditionally skipped based on predefined criteria.
 For more in-depth examples, check out the CSharpMongoMigrations.Demo project.
 
 
+## Requirements
+
+The library targets .NET Standard 2.1. Building the demo and tests requires .NET 10 or later.
+
+## OIDC authentication and configured clients
+
+Pass an existing client to reuse its authentication settings, including OIDC callbacks:
+
+```csharp
+IMongoClient client = configuredMongoClient;
+var runner = new MigrationRunner(client, "database_name", typeof(MyMigration).Assembly);
+runner.Up();
+```
+
+An `IMongoDatabase` can also be supplied directly. The client must have permission
+to run migrations and access the `MigrationVersion` history collection.
+
 ## How to launch migrations?
 It’s actually quite simple: just create an instance of the *MigrationRunner* class.
 
