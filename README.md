@@ -132,6 +132,11 @@ These migrations can be conditionally skipped based on predefined criteria.
 For more in-depth examples, check out the CSharpMongoMigrations.Demo project.
 
 
+## Requirements
+
+Build the solution with the .NET 10 SDK. The demo and tests target .NET 10;
+the library supports .NET Standard 2.1 and .NET 10.
+
 ## OIDC authentication and configured clients
 
 Reuse the `IMongoClient` configured by your application (for example, with an
